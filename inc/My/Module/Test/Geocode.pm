@@ -34,10 +34,10 @@ sub setup {
 	or skip_all 'LWP::UserAgent not available';
 
     my $url = $wrapper_class->GEOCODER_SITE();
-    my $rslt = LWP::UserAgent->new()->get( $url )
-	or skip_all "No access to $url: " . $@ || 'Unknown error';
+    my $rslt = $geocoder_class->new()->ua()->head( $url )
+	or skip_all "No access to $url: " . ( $@ || 'Unknown error' );
     $rslt->is_success
-	or skip_all "No access to $url: " . $rslt -> status_line ();
+	or skip_all "No access to $url: " . $rslt->status_line ();
 
     eval {
 	$wrapper_object = $wrapper_class->new();
