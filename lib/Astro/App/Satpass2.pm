@@ -87,7 +87,7 @@ BEGIN {
 # Perl 6a011f13d7690dbe2e03ad7500756c983bcb1834 did not like this
 # (modificatoin of read-only variable).
 use constant NULL	=> do {
-    my $x = undef;
+    my $x;
     bless \$x, 'Null';
 };
 # The canonical way to see if $rslt actually contains the above is
