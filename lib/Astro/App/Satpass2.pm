@@ -1931,7 +1931,7 @@ sub magnitude_table : Verb( name! reload! ) {
 	my %data = Astro::Coord::ECI::TLE->magnitude_table( 'show', @args );
 
 	foreach my $oid ( sort keys %data ) {
-	    $output .= quoter( 'status', 'add', $oid, $data{$oid} )
+	    $output .= quoter( 'magnitude_table', 'add', $oid, $data{$oid} )
 		. "\n";
 	}
 
