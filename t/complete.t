@@ -100,6 +100,18 @@ complete( 'planet m', [ qw{ mars mercury } ] );
 
 complete( 'planet v', [ qw{ venus } ] );
 
+{
+    my $c = $INC{'Astro/SpaceTrack.pm'} ? sub { [ @_ ] } : sub { [] };
+
+    complete( 'sp', $c->( qw{ spacetrack } ) );
+
+    complete( 'spacetrack ce', $c->( qw{ celestrak
+	    celestrak_supplemental } ) );
+
+    complete( 'spacetrack celestrak a', $c->( qw{ active amateur analyst
+	    argos ast } ) );
+}
+
 complete( 'show i', [ qw{ illum initfile } ] );
 
 complete( 'sky ', [ qw{ add class clear drop list load lookup tle } ] );
@@ -149,6 +161,8 @@ sub complete {
 		my $code = Astro::App::Satpass2->can( $_ )
 		    or next;
 		Astro::App::Satpass2->__get_attr( $code, 'Verb' )
+		    or next;
+		Astro::App::Satpass2->__have_required_modules_for_command( $code )
 		    or next;
 		push @core, $_;
 	    }

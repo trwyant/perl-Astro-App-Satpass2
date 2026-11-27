@@ -184,15 +184,20 @@ my %twilight_abbr = abbrev (keys %twilight_def);
 #		that might dispatch either of these. At the moment this
 #		means if() and time().
 #	  -completion - Requires as argument the name of the command
-#	        completion method. This can not be checked at compile
-#	        time. It will be called with the following arguments:
-#	        $code - the relevant code reference
-#	        $text - the text being completed
-#	        $line - the line being completed
-#	        $start - the current position in the line.
-#	        It should return either a reference to an array
-#	        containing possible completions, or nothing to fall
-#	        through to standard completion
+#		completion method. This can not be checked at compile
+#		time. It will be called with the following arguments:
+#		$code - the relevant code reference
+#		$text - the text being completed
+#		$line - the line being completed
+#		$start - the current position in the line.
+#		It should return either a reference to an array
+#		containing possible completions, or nothing to fall
+#		through to standard completion
+#	   -requires - Requires as argument the name of a module that
+#		must be available for this subroutine to be usable. The
+#		module must be specified as a file name, not a module
+#		name. That is, not 'Foo::Bar' but 'Foo/Bar.pm'. This
+#		option can be specified more than once.
 #
 #	Verb(options)
 #
@@ -225,7 +230,7 @@ my %twilight_abbr = abbrev (keys %twilight_def);
     sub Tweak : ATTR(CODE,RAWDATA) {
 	my ( undef, undef, $code, $name, $data ) = @_;
 	$attr{$code}{$name} = _attr_hash( $name, $data,
-	    qw{ completion=s unsatisfied! } );
+	    qw{ completion=s requires=s@ unsatisfied! } );
 	return;
     }
 
@@ -3455,7 +3460,7 @@ sub source : Verb( optional! ) {
 
     # Attributes must all be on one line to process correctly under
     # 5.8.8.
-    sub spacetrack : Verb( all! changes! descending! effective! end_epoch=s exclude=s format=s last5! raw! rcs! status=s sort=s start_epoch=s tle! verbose! ) {
+    sub spacetrack : Verb( all! changes! descending! effective! end_epoch=s exclude=s format=s last5! raw! rcs! status=s sort=s start_epoch=s tle! verbose! ) Tweak( -completion _readline_complete_subcommand -requires Astro::SpaceTrack ) {
 	my ( $self, $opt, $method, @args ) = __arguments( @_ );
 
 	exists $opt->{raw}
@@ -3523,6 +3528,19 @@ sub source : Verb( optional! ) {
 	return $output;
     }
 
+}
+
+# Calls to the following _spacetrack_sub method are generated
+# dynamically above, so there is no way Perl::Critic can find them.
+
+sub _spacetrack_sub {	## no critic (ProhibitUnusedPrivateSubroutines)
+    my ( $app, $text, $line, $start ) = @_;	# @arg (last arg) not used
+    my $st = $app->get( 'spacetrack' )
+	or return [];
+    $line =~ s/ ( \A spacetrack \s+ ) //smx;
+    $start -= length $1;
+    my @rslt = $st->__readline_completer( $text, $line, $start );
+    return \@rslt;
 }
 
 sub st : Verb() {
@@ -4554,7 +4572,6 @@ my $readline_word_break_re = DEFAULT_COMPLETER_WORD_BREAK_CHARACTERS;
 sub __readline_completer {
     my ( $app, $text, $line, $start ) = @_;
 
-
     $start
 	or return $app->_readline_complete_command( $text );
 
@@ -4611,6 +4628,25 @@ sub __readline_completer {
 }
 
 {
+    my $module_cache = {};
+
+    sub __have_required_modules_for_command {
+	my ( $self, $code ) = @_;
+	my $tweak = $self->__get_attr( $code, Tweak => {} )
+	    or return 1;
+	$tweak->{requires}
+	    or return 1;
+	foreach ( @{ $tweak->{requires} } ) {
+	    my $path = $module_cache->{$_} ||= do {
+		( my $p = "$_.pm" ) =~ s| :: |/|smxg;
+		$p;
+	    };
+	    $INC{$path}
+		or return;
+	}
+	return 1;
+    }
+
     my @builtins;
     sub _readline_complete_command {
 	my ( $app, $text ) = @_;
@@ -4623,6 +4659,8 @@ sub __readline_completer {
 		my $code = $app->can( $sym )
 		    or next;
 		$app->__get_attr( $code, 'Verb' )
+		    or next;
+		$app->__have_required_modules_for_command( $code )
 		    or next;
 		push @builtins, $sym;
 	    }
