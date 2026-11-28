@@ -73,7 +73,7 @@ sub tz {
 	my $dm = $self->_get_dm_field( 'object' );
 	defined $zone and '' ne $zone
 	    or $zone = $self->_get_dm_field( 'default_zone' );
-	_normalize_zone( $zone ); 
+	_normalize_zone( $zone );
 	$dm->config( setdate => "zone,$zone" );
     }
     return $self->SUPER::tz( @args );

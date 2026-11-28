@@ -757,7 +757,7 @@ sub dump : method Verb() Tweak( -unsatisfied ) {	## no critic (ProhibitBuiltInHo
 	and return $dumper->( @stuff );
 
     $self->whinge( "Dump argument '$_' not recognized" );
- 
+
     return;
 }
 
