@@ -1,3 +1,8 @@
+0.059_01	2026-11-28	T. R. Wyant
+    Add completion for 'spacetrack' command arguments.
+
+    Fix output of magnitude_table show.
+
 0.059		2026-09-27	T. R. Wyant
     (Try to) fix zone problems under old Date::Manip on Windows.
 
