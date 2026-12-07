@@ -61,7 +61,7 @@ use Scalar::Util 1.26 qw{ blessed isdual openhandle };
 use Text::Abbrev;
 use Text::ParseWords ();	# Used only for {level1} stuff.
 
-use constant ASTRO_SPACETRACK_VERSION => 0.105;
+use constant ASTRO_SPACETRACK_VERSION => 0.185;
 # The following scavenged from
 # Term::ReadLine::Perl 1.0303
 use constant DEFAULT_COMPLETER_WORD_BREAK_CHARACTERS	=>
