@@ -1,3 +1,8 @@
+0.059_02	2026-12-08	T. R. Wyant
+    Require Astro::SpaceTrack version 0.185.
+
+    Update LICENSE-GPL (Gnu GPL 1).
+
 0.059_01	2026-11-28	T. R. Wyant
     Add completion for 'spacetrack' command arguments.
 
