@@ -1,5 +1,10 @@
+0.059_03	2026-12-15	T. R. Wyant
+    Correct test t/complete.t for availability of Astro::SpaceTrack.
+
 0.059_02	2026-12-08	T. R. Wyant
-    Require Astro::SpaceTrack version 0.185.
+    Require Astro::SpaceTrack version 0.185. The module itself is
+    optional, but if installed it needs to be 0.185 for command
+    completion to work.
 
     Update LICENSE-GPL (Gnu GPL 1).
 
