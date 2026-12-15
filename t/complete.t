@@ -12,6 +12,22 @@ BEGIN {
 use Astro::App::Satpass2;
 use Test2::V0;
 
+use constant ASTRO_SPACETRACK_PRESENT => do {
+    local $@ = undef;
+    eval {
+	require Astro::SpaceTrack;
+	1;
+    } || 0;
+};
+use constant ASTRO_SPACETRACK_COMPLETION => do {
+    local $@ = undef;
+    eval {
+	require Astro::SpaceTrack;
+	Astro::SpaceTrack->VERSION( 0.185 );
+	1;
+    } || 0;
+};
+
 my $app = Astro::App::Satpass2->new();
 
 complete( '', get_builtins( 0 ) );
@@ -101,9 +117,11 @@ complete( 'planet m', [ qw{ mars mercury } ] );
 complete( 'planet v', [ qw{ venus } ] );
 
 {
-    my $c = $INC{'Astro/SpaceTrack.pm'} ? sub { [ @_ ] } : sub { [] };
+    my $c = ASTRO_SPACETRACK_PRESENT ? sub { [ @_ ] } : sub { [] };
 
     complete( 'sp', $c->( qw{ spacetrack } ) );
+
+    $c = ASTRO_SPACETRACK_COMPLETION ? sub { [ @_ ] } : sub { [] };
 
     complete( 'spacetrack ce', $c->( qw{ celestrak
 	    celestrak_supplemental } ) );
